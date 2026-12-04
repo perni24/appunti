@@ -8,6 +8,158 @@ Questi test sono infrastruttura editoriale, esclusa dal sito. Estraggono frammen
 - Node.js compatibile con il progetto; esecuzione verificata con `24.14.0`.
 - Solo per i test browser: pacchetto Playwright e Google Chrome installato. Nella sessione di revisione e stato usato il runtime Playwright gia fornito dall'ambiente Codex, senza aggiungere dipendenze al sito.
 
+## Go: fondamenti
+
+Con Go nel `PATH` (o `APPUNTI_GO_BIN` impostato al percorso dell'eseguibile) dalla radice del vault:
+
+```sh
+node --test _Meta/tests/go-fondamenti.test.mjs
+```
+
+Le sette prove del percorso base compilano i programmi estratti dai Markdown in moduli temporanei senza dipendenze esterne. Le prime tre verificano il binario generato, il momento della conversione numerica e gli esiti della prenotazione. Per le quattro note su dati e collezioni viene eseguito anche `go vet`; l'output dei programmi deve coincidere con quello pubblicato nella nota corrispondente.
+
+Altre cinque prove coprono «Organizzazione del codice»: eseguono gli esempi multi-package e multi-modulo dai comandi delle note, verificano i rifiuti del compilatore per `internal` e receiver, confrontano `%w` con `%v` e contano le chiusure del file su successo ed errore. Anche le dipendenze dell'esempio sul versionamento restano locali.
+
+Per l'embedding, il test compila i contratti con campo incorporato per valore e per puntatore, esegue l'esempio pubblicato e verifica tre rifiuti del compilatore: valore privo di `Write`, campo con nome che non espone `Reset` e selettore ambiguo. Per eseguire anche la ricetta del promemoria:
+
+```sh
+node --test --test-name-pattern="^(Embedding Go:|Promemoria Go: il receiver)" _Meta/tests/go-fondamenti.test.mjs
+```
+
+Il gruppo `Composizione interfacce Go:` estrae il programma e il test PING/PONG dai Markdown. Verifica letture da un byte, risposta e ingresso residuo, input non valido o troncato, errore dopo una scrittura parziale e accettazione o rifiuto dei contratti da parte del compilatore.
+
+```sh
+node --test --test-name-pattern="^Composizione interfacce Go:" _Meta/tests/go-fondamenti.test.mjs
+```
+
+Le due prove `Tipi e alias Go:` distinguono gli ID tipizzati dalle costanti senza tipo e compilano un consumatore esterno con entrambi i nomi pubblici. Verificano anche il nome prodotto da `%T` nelle due direzioni dell'alias e i rifiuti del compilatore.
+
+```sh
+node --test --test-name-pattern="^Tipi e alias Go:" _Meta/tests/go-fondamenti.test.mjs
+```
+
+Il gruppo `iota Go:` esegue il programma degli stati e il test dei codici pubblicati nel promemoria. Verifica tutti i valori di `uint8`, il conteggio per specifica e il reset fra blocchi, poi inserisce uno stato nella copia temporanea del programma: il numero interno di «pagato» cambia, il codice esterno `"paid"` deve restare valido nei due sensi.
+
+```sh
+node --test --test-name-pattern="^iota Go:" _Meta/tests/go-fondamenti.test.mjs
+```
+
+Il gruppo `Memoria Go:` compila gli esempi di stack/heap, metriche del GC e ritenzione di una slice. Con il compilatore Go legge la diagnostica del package, senza fissare il numero di allocazioni. Due import in processi distinti producono le stesse chiavi e due profili temporanei: vengono letti con i comandi del promemoria e confrontati sul vivo, con margine per i costi del runtime. Nessuna soglia per l'RSS, la latenza o il numero di cicli in produzione.
+
+```sh
+node --test --test-name-pattern="^Memoria Go:" _Meta/tests/go-fondamenti.test.mjs
+```
+
+Le quattro prove di «Concorrenza e astrazioni» verificano la chiusura dei canali, gli esiti di `context`, il numero di prestiti sotto contesa e il vincolo `comparable`. Con `APPUNTI_GO_RACE=1` le tre prove concorrenti eseguono sia il programma sia i test con `-race`; servono una piattaforma supportata e i prerequisiti di cgo. Senza questa opzione vengono controllati gli stessi risultati, ma non gli accessi alla memoria con il race detector.
+
+«Progetti e verifiche» aggiunge cinque prove: esecuzione della CLI come processo, contratto HTTP su loopback, transazione SQLite, fuzzing limitato e benchmark con profili e cross-compilazione. Il test del benchmark richiede Go 1.24 o successivo. Per includere anche SQLite usa Go 1.26.0 o successivo e abilita la prova esplicitamente, per esempio in PowerShell:
+
+```powershell
+$env:APPUNTI_GO_SQLITE = '1'
+```
+
+Poi esegui lo stesso comando Node dalla radice. Solo questa prova può recuperare il driver fissato nella nota; con la cache Go già popolata puoi impostare `GOPROXY=off`. Il database e gli artefatti vengono creati nei moduli temporanei; la cache Go è riutilizzabile. Il binario Linux amd64 viene ispezionato, non eseguito sulla macchina di un altro sistema.
+
+Le cinque prove dei promemoria «Linguaggio e dati» compilano i 15 snippet estratti dalle schede e ne verificano il comportamento. Per eseguire l'insieme dei promemoria (Go 1.24 o successivo, senza SQLite per impostazione predefinita):
+
+```sh
+node --test --test-name-pattern="^Promemoria Go:" _Meta/tests/go-fondamenti.test.mjs
+```
+
+Lo stesso filtro include anche tre prove sui promemoria di concorrenza e test. Verificano i sei snippet e lanciano i comandi della scheda sul package dei ripiani estratto dalla teoria. Abilita `APPUNTI_GO_RACE=1` per strumentare i due esempi concorrenti ed eseguire anche il comando `go test -race`; senza l'opzione viene saltato solo il sottotest dedicato al comando. Il profilo di copertura resta nel modulo temporaneo.
+
+Per il solo blocco «Applicazioni» usa il filtro `^Promemoria Go: applicazioni`. Le tre prove controllano il binario CLI (su Windows anche la pipeline PowerShell), il client e la risposta HTTP con un trasporto in memoria e una transazione su SQLite temporaneo. Abilita `APPUNTI_GO_SQLITE=1` per includere la terza prova con il driver e la versione di Go indicati sopra.
+
+Con il filtro `^Promemoria Go: strumenti` si provano i comandi degli appunti su moduli, benchmark e distribuzione. La prima prova distingue package e moduli e controlla che l'anteprima di tidy non cambi `go.mod`; la seconda raccoglie misure e legge entrambi i profili. La terza richiede Windows PowerShell: avvia la build locale e controlla i metadati del binario per Linux, senza eseguirlo.
+
+Per generici e mutex usa il filtro `^Promemoria Go: astrazioni`. Le due prove compilano i sei snippet, controllano che due tipi non ammessi vengano rifiutati e verificano che modificare una copia della mappa non alteri i contatori condivisi. Con `APPUNTI_GO_RACE=1` la prova concorrente usa anche il race detector.
+
+Il filtro `^Promemoria Go: organizzazione` copre `defer` e `internal`. Conta gli input contemporaneamente aperti, verifica i quattro esiti di scrittura e chiusura e compila due comandi fratelli prima e dopo lo spostamento del package condiviso. Tutto avviene in moduli temporanei senza rete.
+
+Con il filtro `^Promemoria Go: scrivere test` vengono eseguiti i test tabellari su `concatena` e quelli del router su un recorder in memoria. Le prove verificano il comando per isolare un sottotest e controllano che i test falliscano davvero quando una copia temporanea perde la causa di un errore, cambia il nome del campo JSON o accetta anche POST.
+
+Il filtro `^Promemoria Go: dati,` esegue i sei snippet su numeri e ordinamento (Go 1.21+). Distingue gli errori di formato da quelli di intervallo; per le slice verifica copia indipendente, ordine dei pari e inserimento in testa, in mezzo e in coda.
+
+Per la nota e il promemoria sul tempo usa il filtro `^(Tempo Go:|Promemoria Go: tempo,)`. Il programma deve produrre le scadenze riportate nel Markdown; le ricette vengono provate su giorni di 23, 24 e 25 ore a Roma, timestamp con offset e frazioni, date impossibili e timeout non positivi o senza unità. Le date sono fisse; non sono necessari rete, attese o modifiche al fuso del sistema.
+
+Il filtro `^(CSV Go:|Promemoria Go: CSV,)` verifica l'output dell'esempio multilinea e le ricette di import/export. I casi coprono delimitatori tra virgolette, conversione CRLF, intestazioni, numero di campi, errori numerici, arresto della callback e scrittura fallita durante il flush.
+
+Con il filtro `^(Slog Go:|Promemoria Go: slog,)` la prima prova esegue la CLI e confronta stdout e stderr separatamente. La seconda cambia la soglia del logger già creato, controlla la struttura dei gruppi e verifica che il token di prova non sia emesso. I confronti usano oggetti JSON, non una data fissa o l'ordine delle chiavi.
+
+Il filtro `^(Embed Go:|Promemoria Go: embed,)` controlla il programma con il file sorgente mancante, incorporato e poi modificato: il binario viene avviato da una directory diversa prima e dopo la ricompilazione. Verifica inoltre lettura da disco e memoria, elenco ordinato, distinzione tra file vuoto e assente e propagazione di un errore di permessi simulato.
+
+Il filtro `^(Template HTML Go:|Promemoria Go: template HTML,)` verifica l'output della nota e carica il file HTML estratto dal promemoria. Le prove controllano l'escaping, la lista vuota, i modelli mancanti o non validi, un errore di esecuzione dopo un prefisso già generato e un errore del writer HTTP. Non richiedono socket.
+
+Il filtro `^(Flussi Go:|Promemoria Go: flussi,)` esegue gli esempi su reader e writer in memoria. Controlla i byte restituiti insieme a un errore, la copia interrotta in scrittura, la lettura esatta di un campo e il confine di 64 KiB anche con testo multibyte.
+
+Il filtro `^(Bufio Go:|Promemoria Go: bufio,)` confronta i token e le righe originali, poi verifica il limite per riga con diversi terminatori, la propagazione degli errori di callback e lettura, le scritture lunghe e il flush di quelle brevi.
+
+Il filtro `^(Closure Go:|Promemoria Go: callback,)` verifica la condivisione del contatore, l'arresto della visita e la stessa callback su elenco e stream. Le etichette preparate nel ciclo vengono chiamate in ordine inverso: il modulo temporaneo usa prima `go 1.22` e poi `go 1.21` per confrontare i due comportamenti con la stessa toolchain.
+
+Il filtro `^(Iteratori Go:|Promemoria Go: iteratori,)` esegue il programma con `go 1.23` e verifica che la semantica 1.22 rifiuti il range su funzioni. Per filtro, limite e confronto conta gli elementi effettivamente richiesti e la conclusione delle due visite anche dopo un'interruzione anticipata.
+
+Il filtro `^(Asserzioni Go:|Promemoria Go: tipi dinamici,)` verifica l'output del catalogo, poi distingue chiave assente, zero valido, alias, tipo definito e nil tipizzato. Le ricette provano anche i tre esiti di Seek e la conversione di byte non UTF-8 senza normalizzazione.
+
+Il filtro `^(JSON Go:|Promemoria Go: JSON,)` confronta l'ID tipizzato con il numero arrotondato nella mappa. Controlla fine del documento, campi sconosciuti, dati assenti o nulli, zero valido, limiti di int64 ed esponenti. Gli esempi si eseguono in memoria senza un server HTTP.
+
+Il filtro `^(Scrittura JSON Go:|Promemoria Go: scrittura JSON,)` richiede la libreria standard Go 1.24+ per il confronto con `omitzero`. Controlla chiavi assenti, null, zero, slice vuote e JSON Lines: un newline nel titolo non spezza il record, un valore non codificabile non cancella le righe precedenti e un writer può fallire dopo aver scritto un prefisso.
+
+Il filtro `^(Configurazione CLI Go:|Promemoria Go: configurazione CLI,)` combina il risolutore, i tre adattatori e la funzione per leggere un documento JSON estratti dalle note. Prova sovrascritture per campo, valori zero espliciti, errori dei livelli inferiori, aiuto senza I/O e una configurazione letta da un file temporaneo con ambiente isolato nel test.
+
+Il filtro `^Arresto HTTP Go:` compila insieme il server della nota e la funzione del promemoria. Una richiesta su loopback rimane attiva durante la chiusura del listener: la prova distingue risposta completata, nuova connessione rifiutata, chiusura forzata per scadenza ed errore di ascolto. Il segnale viene simulato cancellando il contesto, senza mandare segnali al terminale.
+
+Il filtro `^Middleware HTTP Go:` compila il main e i due middleware dai Markdown (Go 1.24+). Controlla gli ID e gli eventi del binario per 200 e 404, poi usa recorder in memoria per provare richieste sovrapposte, ordine invertito, propagazione della cancellazione e del panic e misura della durata. Non apre socket.
+
+Il filtro `^Body JSON HTTP Go:` esegue il main, l'handler e il validatore estratti dai Markdown; poi prova il corpo a 1.024 e 1.025 byte con lunghezza ignota, gli errori di lettura, la validazione di un solo documento e il rifiuto degli header non supportati prima della lettura. Usa il recorder in memoria (Go 1.22+).
+
+Il filtro `^(Problem Details Go:|Body JSON HTTP Go:)` verifica la stessa POST con errori JSON o testuali. Confronta la risposta col documento pubblicato, distingue i due 415 nel client, mantiene gli header di correzione e prova il ripiego su stato HTTP con tipo sconosciuto, media type diverso o risposta oltre il limite.
+
+Il filtro `^Worker pool Go:` compila il main, la funzione e il test di cancellazione estratti dai due Markdown (Go 1.22+). Ripete dieci volte le prove: due letture sovrapposte, completamento fuori ordine, duplicati, limite non valido, input vuoto, cancellazione e attesa dei worker dopo un errore. I canali coordinano le prove senza pause temporizzate; con `APPUNTI_GO_RACE=1` viene attivato anche il rilevatore di data race.
+
+Il filtro `^Synctest Go:` richiede Go 1.25+ e usa i sorgenti Markdown di context e del pool. Ripete venti volte i tre test pubblicati nella bolla e verifica con due controprove che il test di confine fallisca se la scadenza è anticipata o posticipata di 1 ns. Le mutazioni avvengono solo nel modulo temporaneo.
+
+Il filtro `^Retry Go:` esegue il main e la ricetta dai Markdown, poi ripete venti volte le prove Go. Con il tempo virtuale verifica pause e tetto, arresto all'ultimo errore, successo e fallimento permanente, cancellazione a metà pausa e scadenza complessiva che include anche la durata delle chiamate.
+
+Il filtro `^Retry-After Go:` compila il client dal promemoria e confronta l'output con la nota. Un trasporto in memoria e il tempo virtuale (Go 1.25+) verificano secondi e date, input errati o enormi, limite di una ripetizione, proprietà dei body e annullamento senza una seconda GET. Non serve una connessione.
+
+Il filtro `^Jitter Go:` applica i frammenti dei Markdown ai due retry e controlla l'esempio dei tre client. Prova gli estremi dell'estrazione con funzioni deterministiche e verifica con tempo virtuale le pause effettive, il minimo HTTP, il budget e la cancellazione. Non richiede una rete né assume che due estrazioni casuali diano risultati diversi.
+
+Il filtro `^Rate limiting Go:` richiede Go 1.25+ per il tempo virtuale. Abilitalo con `APPUNTI_GO_RATE=1`: usa il modulo `golang.org/x/time` fissato nel promemoria; con il modulo e i checksum già in cache si può impostare `GOPROXY=off`. Verifica l'output di AllowN, quattro richieste concorrenti sullo stesso client, rifiuto prima della deadline, annullamento in attesa, chiusura del body non inoltrato e quota applicata anche al retry. Il trasporto HTTP è in memoria.
+
+Il filtro `^Paginazione Go:` verifica i frammenti delle due note senza rete o moduli esterni: stampa gli ID di tre pagine, conserva filtri e token opachi, attraversa una pagina vuota e si ferma su ciclo, tetto, risposta invalida, errore della callback o cancellazione. Il filtro opzionale `^Rate limiting Go:` prova anche la visita con il vero client a quota condivisa e due scadenze diverse.
+
+Il filtro `^Checkpoint Go:` (con `APPUNTI_GO_SQLITE=1`) combina schema, query di controllo e frammenti Go dei Markdown. Usa un file SQLite temporaneo e un trasporto HTTP in memoria. Un trigger fa fallire il salvataggio del cursore dopo l'inserimento dei dati; si verificano rollback, ripresa dalla pagina giusta, duplicati, pagina vuota, limite persistito, fine senza ulteriori GET e rifiuto di una risposta obsoleta. Una prova separata termina un processo figlio dentro la transazione: il padre riapre il file e importa la pagina da zero. Non simula un guasto fisico del disco.
+
+Il filtro `^Migrazioni Go:` usa la stessa opzione SQLite. Esegue lo schema v1, le istruzioni di ispezione e adozione e lo script v2 incorporato dai Markdown. Su file riaperti verifica dati, cursore, default, indice parziale, ordine della coda e ripresa effettiva da p2. Un indice omonimo fa fallire il secondo DDL: versione e colonna non avanzano e non parte nessuna GET; sono rifiutate anche la versione zero e una versione futura.
+
+Lo stesso gruppo estrae dal promemoria di ripristino l'helper Go e le tre query. Crea un backup con WAL attivo e non vuoto, fa avanzare l'originale e migra una terza copia: una sola GET simulata, archivio ancora in v1, originale con il proprio nuovo cursore. Controlla anche il rifiuto di riutilizzare destinazioni parziali o complete. Usa solo database temporanei; non simula guasti del disco né la durata dei token di un servizio reale.
+
+Il filtro `^Contesa Go:` usa la stessa opzione SQLite. Due pool sullo stesso file temporaneo verificano BUSY con un altro scrittore, BUSY_SNAPSHOT con rilettura dopo rollback e BUSY al commit in rollback journal. Né un vincolo violato né LOCKED con un cursore aperto sulla stessa connessione provocano un retry. Con due connessioni riservate verifica il timeout configurato dal DSN su entrambe e una deadline scaduta nel pool senza entrare nella callback. Esegue il codice e il DSN dei Markdown, senza misurare la durata esatta dei lock.
+
+Il filtro `^Piano Go:` usa il medesimo driver e il DDL del catalogo. Confronta il piano libero, il controllo senza indici e la ricerca per soglia su un file temporaneo con job attivi e completati. Verifica tutte le colonne e l'ordine dei risultati anche a pari priorità, il cambio di appartenenza alla coda e l'output della CLI compilata dal promemoria. I segnali del piano sono controlli diagnostici del driver fissato, non un formato stabile o una misura di latenza.
+
+Il filtro `^Benchmark coda Go:` usa lo stesso pin SQLite. Esegue i due comandi del promemoria nel modulo temporaneo, verifica i piani sulla distribuzione 100/10.000 e confronta entrambe le code con i valori e l'ordine attesi generati indipendentemente. Controlla cinque campioni per variante con 100 righe per operazione e riporta le mediane; non impone una soglia di durata o un vincitore.
+
+Il filtro `^Cursore SQL Go:` usa le due SELECT e le funzioni Go dei Markdown sullo schema migrato. Verifica pareggi tra pagine, fine esatta, coda vuota, priorità zero e negative, parametri testuali e limiti. Due connessioni in WAL cambiano priorità e appartenenza alla coda tra le pagine: la lettura indipendente può ripetere o saltare un job, quella nella stessa transazione mantiene la vista iniziale. Verificati anche la cancellazione e il rilascio della connessione quando la callback si ferma.
+
+Il filtro `^Presa SQL Go:` prova la v3 e il codice dei worker su database temporanei. In WAL mette in gara due pool sia per uno sia per due job; verifica la presa persistita, i pareggi, il rifiuto di conferme di altri worker e di checkpoint obsoleti, l'atomicità dell'ultima pagina e il rollback del DDL. Un lettore in rollback journal blocca il commit della presa: BUSY non viene scambiato per coda vuota né consegna un incarico. Non simula crash della macchina, lease o consegna di effetti esterni.
+
+Il filtro `^Lease SQL Go:` estrae i due SQL v4, riusa il worker v3 e prova rinnovo, migrazione e recupero su file temporanei. Un driver isolato sostituisce soltanto `unixepoch()` con un contatore controllato: verifica il secondo esatto del confine, due concorrenti al subentro, rifiuto della vecchia presa prima e dopo la riassegnazione e conservazione di ID e checkpoint. Una prova separata usa l'orologio SQLite nativo e rifiuta la migrazione in presenza di prese v3. Non simula effetti remoti, guasti del disco o salti dell'orologio di sistema.
+
+Il filtro `^Notifica Go:` usa lo stesso catalogo v4 e un secondo file SQLite per la casella HTTP su loopback. Il trasporto scarta la prima risposta dopo il commit del destinatario; il test riapre la casella, cambia worker e verifica una sola notifica e un solo avanzamento. Altre prove distinguono due PUT concorrenti, conflitto di testo, nuova pagina e nuova esecuzione. Non invia email e non contatta provider.
+
+Il filtro `^Outbox Go:` estrae migrazione v5, relay e query diagnostica dalle due note. Su due file SQLite prova rollback dell'inserimento in outbox o degli ID, lease scaduto, riapertura del catalogo, perdita della risposta dopo un deposito riuscito, errore della marcatura locale e conflitto HTTP. Il client parla al vero handler della casella tramite un trasporto in memoria: non apre socket e non simula guasti del disco. Ogni scenario è ripetuto tre volte.
+
+Il filtro `^Quarantena Go:` prova la migrazione v5→v6, i tre stati, la persistenza di un conflitto dopo la riapertura del catalogo e la consegna della pagina successiva. Esegue anche le query pubblicate per diagnosi e riapertura, il replay a chiave invariata, il confine dei 4.096 byte con caratteri multibyte, il fallimento della marcatura e gli errori non attribuibili alla riga. Database temporanei e trasporto HTTP in memoria, senza servizi esterni.
+
+Il filtro `^Retry outbox Go:` estrae schema e relay v7, parser HTTP e query di risveglio/riapertura. Con orologio iniettato e file SQLite riaperti prova il timeout dopo un deposito riuscito, la consegna di una seconda riga, il confine al secondo, il blocco dell'intera casella, il rollback della pausa, il budget e la riattivazione condizionale. Nessuna attesa reale o connessione a servizi esterni.
+
+Il filtro `^Monitoraggio outbox Go:` estrae migrazione v8, query e lettore Go. Confronta sul catalogo SQLite reale età ignota e datata, stati misti ai confini di pausa e backoff, coda ferma e ricambio a parità di arretrato. Controlla la lettura con `query_only`, i rollback e il caso del record di pausa mancante. Non avvia un sistema di raccolta metriche.
+
+Il filtro `^Archivio outbox Go:` ricostruisce schema e lotto v9, anteprima, totali e consultazione dell'archivio. Applica al monitor la sola sostituzione di sorgente descritta nel promemoria. Su file SQLite temporanei verifica il limite esclusivo, le righe non archiviabili, il rollback a lotto iniziato, il riuso di seq per una chiave diversa e il campione invariato anche quando l'ultima consegna è soltanto nello storico.
+
+Il filtro `^Ripristino outbox Go:` compila e avvia la CLI di confronto sulle copie v9. Verifica gli esiti per chiave, i byte discordanti, le chiavi solo a destinazione, gli errori di apertura e l'assenza di modifiche ai file. Nel drill usa VACUUM INTO a istanti distinti, riapre copie separate e verifica le risposte 201/204 con l'handler della casella in memoria e due database reali. Nessun servizio esterno.
+
 ## GitHub: fondamenti
 
 Dalla radice del vault, con Git disponibile nel PATH:

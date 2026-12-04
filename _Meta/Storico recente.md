@@ -8,7 +8,9 @@ Mantieni solo le ultime 10 voci operative.
 
 ---
 
-## 2026-11-28 - HTML e CSS: percorso e verifiche
+## 2026-12-03 - Programmazione: percorso HTML e CSS e avanzamento di Go
+
+Aggiornamenti dal 30 novembre al 3 dicembre.
 
 ### Fatto
 
@@ -27,10 +29,60 @@ Mantieni solo le ultime 10 voci operative.
 - Aggiunta [[Programmazione/HTML e CSS/Pagine/Fallback CSS e miglioramento progressivo con supports|Fallback CSS e miglioramento progressivo con @supports]]. Provati il colore di riserva e la navigazione da tastiera con e senza griglia. Totale: 30 note principali, sei promemoria e 42 prove browser.
 - Aggiunta [[Programmazione/HTML e CSS/Pagine/Web font e stabilità del layout|Web font e stabilità del layout]]. Provati un WOFF2 ritardato e una richiesta fallita; confrontati i ritorni a capo di due font di riserva. Totale: 31 note principali, sei promemoria e 44 prove browser.
 - Completata l'ultima voce di Applicazioni e Qualità con [[Programmazione/HTML e CSS/Pagine/Verificare una pagina con browser e tecnologie assistive|Verificare una pagina con browser e tecnologie assistive]]. Il percorso pianificato comprende 32 note principali e sei promemoria. Superate 46 prove in Chrome, di cui le due nuove ripetute su Firefox.
+- Aperto [[Programmazione/Go/Indice Go|Go]] nei linguaggi e nel percorso backend: tre note iniziali e un promemoria dei comandi. I tre programmi estratti dai Markdown sono stati compilati ed eseguiti con Go 1.27.4 su Windows; il promemoria è raggiungibile anche dal portale trasversale.
+- Completato il blocco Go «Dati e collezioni»: quattro note su array e slice, mappe, stringhe e rune, struct e puntatori. Gli esempi includono l'output atteso e sono coperti da prove automatiche.
+- Completato «Organizzazione del codice» in Go: cinque note con esempi su package e moduli, contratti dei metodi, cause degli errori e rilascio delle risorse. I progetti dimostrativi usano solo file locali e la libreria standard.
+- Completato «Concorrenza e astrazioni» in Go: quattro note su terminazione delle goroutine, cancellazione con context, prenotazioni concorrenti sotto mutex e indicizzazione generica con chiavi tipizzate. Superate 16 prove con Go 1.27.4 su Windows; i tre esempi concorrenti e i rispettivi test sono stati eseguiti con `-race`.
+- Completato «Progetti e verifiche»: superate tutte le 21 prove Go. Verificati il processo CLI, il servizio su loopback, il rollback su SQLite, una breve campagna di fuzzing, i profili CPU/memoria e i metadati del binario Linux amd64 compilato da Windows.
+- Aggiunte cinque schede operative a [[Programmazione/Go/Promemoria/Indice Promemoria Go|Promemoria Go]]. Verificati con Go 1.27.4 i 15 frammenti estratti dai Markdown: cinque prove mirate, tutte superate.
+- Aggiunti i promemoria su goroutine e canali, cancellazione con context e comandi di test. Provati i sei nuovi snippet e i sette comandi, inclusi selezione del sottotest, copertura, race detector e fuzzing sul package dei ripiani.
+- Completati i tre promemoria Go «Applicazioni»: verificati nove snippet e una pipeline PowerShell con Go 1.27.4, risposte HTTP simulate e SQLite temporaneo. I casi coprono anche la chiusura del corpo HTTP su errore e il rollback dopo una scrittura rifiutata.
+- Esteso il promemoria dei moduli Go con il controllo delle dipendenze; aggiunte due schede su benchmark e profili e sulla verifica dei binari per la distribuzione.
+- Aggiunti due promemoria Go: tre ricette per scegliere i vincoli dei generici e una mappa di contatori con mutex e copie indipendenti. Provati i sei frammenti con Go 1.27.4, inclusi due rifiuti del compilatore e la prova concorrente con `-race`. Ogni nota teorica rimanda alla relativa scheda operativa.
+- Aggiunte le ricette Go su `defer` e package `internal`: provati con Go 1.27.4 la chiusura per iterazione, i quattro esiti di scrittura e chiusura e l'import da due comandi fratelli prima e dopo lo spostamento del package.
+- Aggiunto il blocco «Test e misure» nell'indice dei promemoria Go: due nuove schede per scrivere test tabellari e verificare un router HTTP in memoria, accanto ai comandi di test e ai benchmark già presenti.
+- Ampliato «Linguaggio e dati» con due promemoria Go: conversioni decimali con limiti espliciti, ordinamento stabile e ricerca binaria nelle slice. Entrambe le schede sono collegate alle rispettive note di studio.
+- Aggiunti al percorso Go una nota di libreria standard su istanti, durate e fusi e un promemoria su UTC, intervalli per giorno locale e timeout. Il confronto tra calendario e durata usa il cambio d'ora di Roma del 2024.
+- Aggiunti la nota Go sui record CSV e il promemoria per importare ed esportare un catalogo. L'esempio distingue righe fisiche e record; le ricette separano errori della struttura, valori non validi ed errori di scrittura.
+- Aggiunto il blocco Go su `log/slog`: una CLI distingue risultato e diagnostica, mentre il promemoria mostra soglia dinamica, attributi di un lotto e selezione dei campi da registrare.
+- Aggiunte una nota su `io/fs` e `go:embed` e una scheda operativa per leggere le risorse distribuite col binario. Il percorso distingue file incorporati, file aggiornabili su disco e file in memoria per i test.
+- Aggiunto il blocco Go su `html/template`: la nota usa una lista con un componente di riga; il promemoria carica le viste da `fs.FS` e distingue errori di parsing, rendering e scrittura della risposta HTTP.
+- Aggiunto il blocco Go su `io.Reader` e `io.Writer`: letture parziali, EOF, copia, campi di lunghezza fissa e documenti con un limite in byte.
+- Aggiunto il blocco Go su `bufio`: una nota confronta i token con le righe originali; il promemoria raccoglie lettura con limite per riga, conservazione dei terminatori e scrittura con controllo del flush.
+- Aggiunte la nota sulle funzioni come valori e le ricette sulle callback. Le schede CSV e lettura per righe ora rimandano alla cattura delle variabili e al contratto degli errori.
+- Aggiunto il blocco Go sugli iteratori: la nota distingue produttore, consumatore e ripetibilità; il promemoria applica il contratto di arresto a filtro, limite e confronto di sequenze.
+- Aggiunto il blocco Go sulle asserzioni di tipo e sul type switch: verificare tipi concreti e capacità opzionali, distinguere un nil tipizzato e scegliere quando cercare un errore avvolto con errors.As.
+- Aggiunto il blocco Go su `encoding/json`: scelta della destinazione, precisione dei numeri e distinzione tra lettura di un singolo documento e validazione dei campi. Le note HTTP rimandano alle ricette.
+- Completato il versante di scrittura JSON: campi opzionali, liste vuote, differenza tra Marshal ed Encoder ed esportazione di record per riga con errori di scrittura.
+- Aggiunto il blocco Go sulla configurazione di una CLI: precedenza per campo tra valori predefiniti, JSON, ambiente e flag, con una ricetta integrata per mantenere zero e false espliciti.
+- Aggiunto il blocco Go sull'arresto ordinato di un server HTTP: dal segnale al completamento delle richieste, con una scadenza separata e una politica esplicita di chiusura forzata.
+- Aggiunto il blocco Go sui middleware HTTP: ID assegnato dal server, log correlati per richiesta e misura della durata dell'handler anche per una rotta non trovata.
+- Aggiunto il blocco Go sul body JSON di una POST: la verifica distingue formato, dimensione e documento riusando il validatore della scheda.
+- Aggiunto Problem Details per la stessa POST: i due formati di errore condividono la validazione; il client distingue i due 415 usando il tipo e non il testo.
+- Aggiunto il worker pool in «Concorrenza e astrazioni»: limite ai lavori simultanei, risultati in ordine e arresto cooperativo con conservazione della causa.
+- Aggiunto il blocco su `testing/synctest`: tempo virtuale al confine del timeout, cancellazione dal padre e rilascio di un worker dopo la scadenza.
+- Aggiunto il blocco Go sul retry di una lettura: errori temporanei riconosciuti, attese esponenziali con tetto e budget complessivo via context.
+- Esteso il percorso ai client HTTP: interpretazione di `Retry-After` in secondi o come data, con al massimo una seconda GET e conservazione della risposta se il budget non basta.
+- Aggiunte le due varianti di jitter: estrazione sull'intera finestra locale oppure solo sul tempo aggiuntivo dopo il minimo HTTP.
+- Aggiunto il rate limiting lato client: un token bucket distingue frequenza e burst; un trasporto HTTP condiviso applica la stessa quota a worker e retry.
+- Aggiunta la paginazione a cursore: filtri conservati, pagine vuote con continuazione, rilevazione dei cicli e scadenza unica per l'intera visita.
+- Documentata la ripresa di un import paginato: ID e checkpoint nello stesso commit SQLite, stato finale esplicito e rifiuto delle pagine ormai obsolete.
+- Aggiunta la migrazione SQLite del catalogo: adozione esplicita dei file non numerati e passaggio atomico a colonna priorità, indice dei job incompleti e versione 2.
+- Aggiunti la nota e il promemoria sul backup SQLite: creazione con il catalogo aperto, verifica del checkpoint e ripresa su una terza copia senza modificare il backup.
+- Aggiunti la nota e il promemoria sulla contesa SQLite in Go: budget del chiamante, attesa del pool e retry dell'intera transazione dopo un conflitto prima del commit.
+- Aggiunti nota e promemoria sul piano SQLite della coda v2: confronto con e senza indice a parità di risultati, ricerca per soglia e lettura dei nodi da Go.
+- Aggiunto il benchmark della coda: due letture complete sullo stesso catalogo temporaneo, controllo dei valori restituiti e misura a caldo separata dal popolamento.
+- Aggiunta la paginazione keyset della coda SQLite: cursore su priorità e job, pareggi tra pagine e scelta fra dati correnti e vista stabile.
+- Aggiunta la presa atomica di un job nella coda SQLite v3: un ID per assegnazione, conferma delle pagine vincolata al proprietario e al checkpoint, limiti in caso di crash.
+- Aggiunta la v4 con lease a scadenza: presa o recupero atomico, rinnovo prima del termine, conferma tardiva rifiutata e migrazione bloccata in presenza di prese v3.
+- Aggiunti la [[Programmazione/Go/Pagine/Notifiche idempotenti per job ripetuti in Go|casella di notifiche idempotenti]] e il promemoria del worker: l'identità di un deposito sopravvive al lease e un contenuto discordante non sovrascrive l'originale.
 
 ### Prossimi passi
 
 - Nessuna voce pianificata resta da scrivere nell'indice HTML e CSS. Per raccogliere evidenza sugli annunci occorre eseguire la prova manuale con il lettore di schermo sulla piattaforma scelta.
+- Go: disponibili 68 note principali e 66 promemoria. Dopo la [[Programmazione/Go/Pagine/Riconciliare una outbox SQLite dopo un ripristino in Go|prova di ripristino su copie di mittente e casella]], il percorso intermedio distingue [[Programmazione/Go/Pagine/Embedding e composizione di struct in Go|embedding nelle struct]] e [[Programmazione/Go/Pagine/Composizione di interfacce in Go|composizione di interfacce]], con il [[Programmazione/Go/Promemoria/Pagine/Go - Testare un canale con ingresso e uscita separati|test del protocollo PING/PONG]]. Aggiunta la scelta fra [[Programmazione/Go/Pagine/Tipi definiti e alias in Go|tipo distinto e alias]], con [[Programmazione/Go/Promemoria/Pagine/Go - Rinominare un tipo pubblico con un alias|migrazione di un nome pubblico verificabile dal package chiamante]].
+- Completato l'ultimo argomento Go pianificato: [[Programmazione/Go/Pagine/Costanti tipizzate e iota in Go|costanti tipizzate e iota]] e [[Programmazione/Go/Promemoria/Pagine/Go - Usare codici stabili per gli stati di un ordine|codici stabili degli stati di un ordine]]. Non restano voci Go in programma negli indici attuali.
+- Aggiunto il blocco avanzato **Runtime e memoria**: [[Programmazione/Go/Pagine/Stack, heap ed escape analysis in Go|escape analysis]], [[Programmazione/Go/Pagine/Garbage collector e limiti di memoria in Go|GC e metriche]] e [[Programmazione/Go/Pagine/Diagnosticare la memoria trattenuta in Go|laboratorio vista/copia]], con un [[Programmazione/Go/Promemoria/Pagine/Go - Distinguere allocazioni e memoria trattenuta|promemoria sui profili heap]].
 
 ## 2026-11-27 - GitHub: completati note principali e promemoria
 

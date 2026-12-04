@@ -4,10 +4,10 @@ Rapporto rigenerabile con `npm --prefix site run content:check -- --report`.
 
 ## Risultato Strutturale
 
-- Documenti, inclusa Home: 951
-- Raggiungibili da Home: 951
+- Documenti, inclusa Home: 1087
+- Raggiungibili da Home: 1087
 - Errori bloccanti: 0
-- Programmazione: 895
+- Programmazione: 1031
 - Stampante 3D: 36
 - Programmi open source: 19
 
